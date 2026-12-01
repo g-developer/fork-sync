@@ -20,7 +20,7 @@ jobs:
       - name: Sync nwverse/*@main to g-developer/*@main
         shell: bash
         env:
-          FORK_SYNC_TOKEN: ${{ secrets.FORK_SYNC_TOKEN }}
+          FORK_SYNC_TOKEN: ${{ secrets.FORK_SYNC || secrets.FORK_SYNC_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           REPO_SELF: ${{ github.repository }}
@@ -28,15 +28,15 @@ jobs:
           set -euo pipefail
 
           if [[ -z "${FORK_SYNC_TOKEN}" ]]; then
-            echo "FORK_SYNC_TOKEN secret is not configured."
+            echo "FORK_SYNC secret is not configured."
             echo "Create a Fine-Grained PAT scoped ONLY to g-developer/persona and g-developer/persona-extensions"
             echo "with Repository permissions: Contents (Read and write), Workflows (Read and write), Metadata (Read-only),"
-            echo "and store it in Settings -> Secrets and variables -> Actions -> FORK_SYNC_TOKEN."
+            echo "and store it in Settings -> Secrets and variables -> Actions -> FORK_SYNC."
             if [[ "${EVENT_NAME}" == "schedule" ]]; then
-              echo "::warning::FORK_SYNC_TOKEN not configured yet; skipping scheduled sync."
+              echo "::warning::FORK_SYNC secret not configured yet; skipping scheduled sync."
               exit 0
             fi
-            echo "::error::FORK_SYNC_TOKEN secret is not configured."
+            echo "::error::FORK_SYNC secret is not configured."
             exit 1
           fi
 
@@ -121,12 +121,15 @@ EOF
             fi
 
             if [[ "${ahead_by}" -eq 0 ]]; then
-              echo "Up to date: g-developer/${repo}@main (0 commits behind nwverse/${repo}@main)."
-              close_conflict_issue "${repo}"
-              continue
+              if [[ "${EVENT_NAME}" != "workflow_dispatch" ]]; then
+                echo "Up to date: g-developer/${repo}@main (0 commits behind nwverse/${repo}@main)."
+                close_conflict_issue "${repo}"
+                continue
+              fi
+              echo "Up to date (0 commits ahead upstream); calling merge-upstream anyway on workflow_dispatch to verify write access..."
+            else
+              echo "Upstream ahead by ${ahead_by} commit(s); calling merge-upstream..."
             fi
-
-            echo "Upstream ahead by ${ahead_by} commit(s); calling merge-upstream..."
             mresp="$(api_call POST "https://api.github.com/repos/g-developer/${repo}/merge-upstream" '{"branch":"main"}')"
             mcode="${mresp##*$'\n'}"
             mbody="${mresp%$'\n'*}"

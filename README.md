@@ -9,7 +9,7 @@ Cloud-hosted GitHub Actions scheduler that automatically keeps [`g-developer/per
 3. When upstream is ahead (`ahead_by > 0`), calls GitHub's official `POST /repos/g-developer/<repo>/merge-upstream` endpoint (`{"branch": "main"}`) to fast-forward (or merge cleanly without touching fork history unnecessarily).
 4. On merge conflict (`HTTP 409`), creates a deduplicated `[Conflict] g-developer/<repo>@main` issue in this repository with compare and run links, and auto-closes it once `main` is synced again.
 
-## One-Time Setup (`FORK_SYNC_TOKEN`)
+## One-Time Setup (`FORK_SYNC`)
 
 1. Create a Fine-Grained Personal Access Token at <https://github.com/settings/personal-access-tokens/new>:
    - **Repository access**: `Only select repositories` -> select:
@@ -19,6 +19,6 @@ Cloud-hosted GitHub Actions scheduler that automatically keeps [`g-developer/per
      - `Contents`: **Read and write**
      - `Workflows`: **Read and write** *(required when upstream modifies `.github/workflows/*.yml`)*
      - `Metadata`: **Read-only** (selected automatically)
-2. Add the token as an Actions repository secret named `FORK_SYNC_TOKEN` at <https://github.com/g-developer/fork-sync/settings/secrets/actions/new> (or via `gh secret set FORK_SYNC_TOKEN --repo g-developer/fork-sync`).
+2. Add the token as an Actions repository secret named `FORK_SYNC` at <https://github.com/g-developer/fork-sync/settings/secrets/actions/new> (or via `gh secret set FORK_SYNC --repo g-developer/fork-sync`).
 
 > **Note:** GitHub Actions automatically disables scheduled workflows on a repository after **60 days without repository activity**. Trigger `workflow_dispatch` or push a minor commit before 60 days if needed.
