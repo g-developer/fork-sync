@@ -68,15 +68,13 @@ jobs:
               echo "Open conflict issue already exists (#${existing}); skipping duplicate."
               return 0
             fi
-            body="$(cat <<EOF
-Automated upstream sync hit a merge conflict (\`HTTP 409\`) when syncing \`nwverse/${repo}@main\` -> \`g-developer/${repo}@main\` (${ahead_by} commits ahead upstream).
-
-- Compare: https://github.com/g-developer/${repo}/compare/main...nwverse:main
-- Workflow run: ${RUN_URL}
-
-Please resolve the conflict manually (e.g. create a \`sync/upstream-*\` branch from \`g-developer/${repo}@main\`, merge \`nwverse/${repo}@main\`, verify tests, and open a PR into \`g-developer/${repo}@main\`). This issue will auto-close on the next clean sync.
-EOF
-)"
+            body="$(printf '%s\n' \
+              "Automated upstream sync hit a merge conflict (\`HTTP 409\`) when syncing \`nwverse/${repo}@main\` -> \`g-developer/${repo}@main\` (${ahead_by} commits ahead upstream)." \
+              "" \
+              "- Compare: https://github.com/g-developer/${repo}/compare/main...nwverse:main" \
+              "- Workflow run: ${RUN_URL}" \
+              "" \
+              "Please resolve the conflict manually (e.g. create a \`sync/upstream-*\` branch from \`g-developer/${repo}@main\`, merge \`nwverse/${repo}@main\`, verify tests, and open a PR into \`g-developer/${repo}@main\`). This issue will auto-close on the next clean sync.")"
             gh issue create --repo "${REPO_SELF}" --title "${title}" --body "${body}"
           }
 
