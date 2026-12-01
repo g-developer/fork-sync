@@ -2,7 +2,7 @@ name: Sync Upstream to Forks
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 
 concurrency:
