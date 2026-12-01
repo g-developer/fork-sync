@@ -30,7 +30,7 @@ jobs:
           if [[ -z "${FORK_SYNC_TOKEN}" ]]; then
             echo "FORK_SYNC_TOKEN secret is not configured."
             echo "Create a Fine-Grained PAT scoped ONLY to g-developer/persona and g-developer/persona-extensions"
-            echo "with Repository permissions: Contents (Read and write), Metadata (Read-only),"
+            echo "with Repository permissions: Contents (Read and write), Workflows (Read and write), Metadata (Read-only),"
             echo "and store it in Settings -> Secrets and variables -> Actions -> FORK_SYNC_TOKEN."
             if [[ "${EVENT_NAME}" == "schedule" ]]; then
               echo "::warning::FORK_SYNC_TOKEN not configured yet; skipping scheduled sync."

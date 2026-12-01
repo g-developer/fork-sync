@@ -17,6 +17,7 @@ Cloud-hosted GitHub Actions scheduler that automatically keeps [`g-developer/per
      - `g-developer/persona-extensions`
    - **Repository permissions**:
      - `Contents`: **Read and write**
+     - `Workflows`: **Read and write** *(required when upstream modifies `.github/workflows/*.yml`)*
      - `Metadata`: **Read-only** (selected automatically)
 2. Add the token as an Actions repository secret named `FORK_SYNC_TOKEN` at <https://github.com/g-developer/fork-sync/settings/secrets/actions/new> (or via `gh secret set FORK_SYNC_TOKEN --repo g-developer/fork-sync`).
 
